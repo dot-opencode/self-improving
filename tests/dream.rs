@@ -379,7 +379,7 @@ fn print_config_allows_plugins_after_deny() {
         serde_json::json!({"action": "integration.use", "resource": "plugin:*", "effect": "deny"});
     let deny = policies.iter().position(|p| p == &plugin_deny).unwrap();
     let allows: Vec<_> = ["env_provider", "second.env", "@scope/provider@1.0", "github:team/extra-plugin#release"]
-        .into_iter().map(|name| serde_json::json!({"action": "integration.use", "resource": format!("plugin:*{name}*"), "effect": "allow"})).collect();
+        .into_iter().map(|name| serde_json::json!({"action": "integration.use", "resource": format!("plugin:{name}"), "effect": "allow"})).collect();
     assert_eq!(&policies[deny + 1..], allows);
 }
 

@@ -19,7 +19,9 @@ script, a skill patch, a new skill, or (as a suggestion only) an `AGENTS.md` lin
   never show up in OpenCode's session list. Inspect it with `sqlite3`.
   The dream sandbox denies MCP and plugins by default. Use `--allow-plugin <name>`
   (repeatable) or set `AGENT_LEARNINGS_DREAM_PLUGINS` to a comma-separated list.
-  Flags add to the list, and names match substrings of configured plugin specs.
+  Flags add to the list. Each name must be the exact plugin spec from `opencode.json`
+  (for example `github:dot-opencode/opencode-proxy-provider#release`): OpenCode does
+  not match wildcards against Git or URL plugins.
   Allowed plugins run with full plugin privileges, so only allow plugins you trust.
 - Once applied, the lesson lives in its owner — not in context — and the candidate
   stops growing.
