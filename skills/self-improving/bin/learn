@@ -35,11 +35,10 @@ if [ -x "$cache_bin" ]; then exec "$cache_bin" "$@"; fi
 # Detect target.
 os="$(uname -s)"; arch="$(uname -m)"
 case "$os/$arch" in
-  Darwin/arm64|Darwin/aarch64) target="aarch64-apple-darwin" ;;
-  Darwin/x86_64) target="x86_64-apple-darwin" ;;
+  Darwin/*) die "no prebuilt macOS binary: run 'cargo build --release' in a clone of $REPO and set LEARN_BIN_PATH to target/release/learn" ;;
   Linux/x86_64|Linux/amd64) target="x86_64-unknown-linux-musl" ;;
   Linux/aarch64|Linux/arm64) target="aarch64-unknown-linux-musl" ;;
-  *) die "unsupported platform: $os/$arch (supported: macOS and Linux on x86_64/aarch64)" ;;
+  *) die "unsupported platform: $os/$arch (supported: Linux on x86_64/aarch64)" ;;
 esac
 
 fetch() { # url dest

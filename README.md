@@ -177,7 +177,7 @@ agent action and for messages < 200 chars.
 
 ## Limitations
 
-- macOS and Linux (x86_64, arm64) only; the CLI requires `git`, plus `curl` or `wget` for the first download. Node ≥ 22 is needed only for the OpenCode plugin.
+- Prebuilt binaries are Linux only (x86_64, arm64); on macOS build with `cargo build --release` and set `LEARN_BIN_PATH`; the CLI requires `git`, plus `curl` or `wget` for the first download. Node ≥ 22 is needed only for the OpenCode plugin.
 - Symlinks are absolute; moving `~/.agent-learnings` breaks project `.learnings` links (`learn doctor` reports it).
 - Targets the OpenCode V2 plugin API, which is in beta: hook names and the shape of `execute.after` events may change. Run with `SELF_IMPROVING_DEBUG=1` to log event types to stderr. The plugin never throws.
 - The store assumes a single writer for git backup; concurrent sessions may race on commits.
