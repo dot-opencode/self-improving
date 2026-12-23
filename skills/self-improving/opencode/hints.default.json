@@ -62,6 +62,14 @@
       ],
       "match": "head: illegal (?:line|byte) count -- (?:0|-\\d+)\\b",
       "text": "Hint: BSD head on macOS rejects a zero or negative count (no GNU-style -n -N). Guard a computed count and skip head when it is not positive. To see the first lines of a file, use the read tool with limit instead of head."
+    },
+    {
+      "id": "read-python-package-path",
+      "tools": [
+        "read"
+      ],
+      "match": "^File not found:[ \\t]+([^\\r\\n]+)\\.py\\s+Did you mean one of these\\?\\s+(?:[^\\r\\n]+[\\r\\n]+)*?\\1[/\\\\]?(?=\\s|$)",
+      "text": "Hint: The suggested path may be a Python package. List that directory with read or glob within it, then open the file that defines or exports the symbol. Glob before guessing other Python file paths nearby."
     }
   ]
 }

@@ -11,7 +11,7 @@ const defaultPath = fileURLToPath(new URL("../skills/self-improving/opencode/hin
 const hints = loadHints(defaultPath, undefined)
 
 test("default hints: exactly the shipped ids and valid", () => {
-  assert.deepEqual(hints.map((h) => h.id), ["patch-reread", "patch-add-file", "grep-regex", "zsh-status-var", "read-offset-number", "memory-symlink-pathspec", "head-zero-count"])
+  assert.deepEqual(hints.map((h) => h.id), ["patch-reread", "patch-add-file", "grep-regex", "zsh-status-var", "read-offset-number", "memory-symlink-pathspec", "head-zero-count", "read-python-package-path"])
   assert.deepEqual(validateHints(JSON.parse(readFileSync(defaultPath, "utf8"))), [])
 })
 
@@ -93,7 +93,7 @@ test("personal hints: same id replaces default, new ids are added after", () => 
       }),
     )
     const merged = loadHints(defaultPath, personal)
-    assert.deepEqual(merged.map((h) => h.id).sort(), ["grep-regex", "head-zero-count", "memory-symlink-pathspec", "mine", "patch-add-file", "patch-reread", "read-offset-number", "zsh-status-var"])
+    assert.deepEqual(merged.map((h) => h.id).sort(), ["grep-regex", "head-zero-count", "memory-symlink-pathspec", "mine", "patch-add-file", "patch-reread", "read-offset-number", "read-python-package-path", "zsh-status-var"])
     assert.equal(merged.filter((h) => h.id === "patch-reread").length, 1)
     const ev = { status: "error", tool: "edit", error: { message: "Could not find oldString" } }
     assert.equal(matchHint(ev, merged), undefined) // default regex replaced
@@ -212,4 +212,27 @@ test("head-zero-count: other counts, exit 0 and other tools do not match", () =>
   assert.equal(matchHint(shellEv("head: illegal line count -- 10", 1), hints), undefined)
   assert.equal(matchHint(shellEv("head: illegal line count -- 0", 0), hints), undefined)
   assert.equal(matchHint({ status: "error", tool: "read", error: { message: "head: illegal line count -- 0" } }, hints), undefined)
+})
+
+test("read of a missing .py whose package directory is suggested gets read-python-package-path", () => {
+  const readErr = (message, tool = "read") => ({ status: "error", tool, error: { message } })
+  const head = "File not found: /a/views.py\n\nDid you mean one of these?\n"
+  for (const message of [
+    `${head}/a/views`,
+    "File not found: /a/views.py Did you mean one of these? /a/views",
+    `${head}/a/views_old.py\n/a/views`,
+    `${head}/a/x\n/a/y\n/a/views/`,
+  ]) {
+    const ev = readErr(message)
+    const hint = matchHint(ev, hints)
+    assert.equal(hint?.id, "read-python-package-path", message)
+    assert.equal(applyHint(ev, hint), true)
+    assert.equal(applyHint(ev, hint), false)
+    assert.equal(ev.error.message.split(hint.text).length, 2)
+  }
+  assert.equal(matchHint(readErr(`${head}/a/viewsets`), hints), undefined)
+  assert.equal(matchHint(readErr(`${head}/a/views.pyi\n/a/views_old.py`), hints), undefined)
+  assert.equal(matchHint(readErr(`${head}/a/views`, "grep"), hints), undefined)
+  const ok = { status: "completed", tool: "read", result: { content: [{ type: "text", text: `${head}/a/views` }] } }
+  assert.equal(matchHint(ok, hints), undefined)
 })
